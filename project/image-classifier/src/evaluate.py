@@ -32,6 +32,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--val-ratio", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--reports-dir", default="reports")
+    parser.add_argument(
+        "--tta", action="store_true", help="average logits with a horizontal flip"
+    )
     return parser.parse_args()
 
 
@@ -66,6 +69,8 @@ def main() -> None:
         for images, labels in loader:
             images = images.to(device)
             logits = model(images)
+            if args.tta:
+                logits = (logits + model(torch.flip(images, dims=[3]))) / 2
             preds.extend(logits.argmax(dim=1).cpu().tolist())
             targets.extend(labels.tolist())
             top3 = logits.topk(3, dim=1).indices.cpu()
@@ -77,6 +82,7 @@ def main() -> None:
         "top1": accuracy_score(targets, preds),
         "top3": correct3 / max(total, 1),
         "macro_f1": f1_score(targets, preds, average="macro", zero_division=0),
+        "tta": args.tta,
     }
 
     reports_dir = Path(args.reports_dir)

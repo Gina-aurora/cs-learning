@@ -8,10 +8,11 @@
 - [x] 数据加载、分层划分、数据增强
 - [x] ResNet 迁移学习训练脚本
 - [x] 测试集评估（Top-1 / Top-3 / macro-F1 / 混淆矩阵）
+- [x] TTA 评估（水平翻转）
 - [x] FastAPI 推理接口
-- [ ] 改进实验（RandAugment / Mixup / TTA）
-- [ ] Grad-CAM 错误分析
-- [ ] Docker 部署与 CI
+- [x] Grad-CAM 可视化
+- [x] Docker 部署与 GitHub Actions CI
+- [ ] 改进实验（RandAugment / Mixup）
 
 ## 目录结构
 
@@ -98,9 +99,21 @@ tensorboard --logdir outputs
 
 ```bash
 python -m src.evaluate --checkpoint outputs/resnet18/best.pt
+python -m src.evaluate --checkpoint outputs/resnet18/best.pt --tta
 ```
 
 输出：`reports/test_metrics.json`、`reports/classification_report.txt`、`reports/confusion_matrix.png`。
+
+## Grad-CAM
+
+```bash
+python -m src.explain \
+  --checkpoint outputs/resnet18/best.pt \
+  --image path/to/pet.jpg \
+  --output reports/gradcam.png
+```
+
+输出原图与 Grad-CAM 热力图的对比，用于检查模型关注的是宠物本身还是背景。
 
 ## 单张推理
 
@@ -114,11 +127,22 @@ python -m src.infer --checkpoint outputs/resnet18/best.pt --image path/to/pet.jp
 uvicorn app.main:app --reload
 ```
 
+浏览器打开 http://127.0.0.1:8000/ 可直接上传图片查看 Top-3；也可以调用接口：
+
 ```bash
 curl -X POST http://127.0.0.1:8000/predict -F "file=@path/to/pet.jpg"
 ```
 
 返回 Top-3 类别与置信度。模型路径可用环境变量 `MODEL_PATH` 指定。
+
+## Docker
+
+```bash
+docker build -t pet-classifier .
+docker run --rm -p 8000:8000 -v "$PWD/outputs:/app/outputs" pet-classifier
+```
+
+训练产物 `outputs/` 不打进镜像，运行时挂载进去。
 
 ## 测试
 

@@ -8,11 +8,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from PIL import Image
 
 from src.infer import load_bundle, predict_pil
 
 CHECKPOINT = Path(os.getenv("MODEL_PATH", "outputs/resnet18/best.pt"))
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
@@ -29,6 +31,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Pet Breed Classifier", version="0.1.0", lifespan=lifespan)
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")

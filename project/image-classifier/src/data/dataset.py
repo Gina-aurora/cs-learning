@@ -1,7 +1,8 @@
 """Oxford-IIIT Pet dataset and dataloaders.
 
-torchvision returns labels in the range 1..37 for this dataset. All datasets
-produced here remap labels to 0..36 so they can be used with CrossEntropyLoss.
+Some torchvision versions return 1-based labels for this dataset, others
+0-based. All datasets produced here are remapped to 0..36 so they work with
+CrossEntropyLoss.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ def build_transforms(image_size: int = 224, train: bool = True) -> transforms.Co
             ]
         )
 
-    resize_size = int(round(image_size * 256 / 224))
+    resize_size = round(image_size * 256 / 224)
     return transforms.Compose(
         [
             transforms.Resize(resize_size),
