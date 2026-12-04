@@ -7,11 +7,13 @@
 | 项目 | 版本 / 路径 | 备注 |
 |---|---|---|
 | 操作系统 | Windows 11 | |
-| 终端 | （PowerShell / Git Bash） | |
-| Python | 3.12.4 | 路径： |
-| PyCharm 解释器 | | |
-| Git | 2.55.0 | 路径： |
-| C++ 编译器 | | 待检查 |
+| 终端 | Git Bash / PowerShell | 本会话使用 Git Bash |
+| Python | 3.12.4 | `where python` 有多个；当前第一个是 `E:\Gina\study\github-insight\.venv\Scripts\python.exe` |
+| PyCharm 解释器 | | 待确认 |
+| Git | 2.55.0 | `C:\Program Files\Git\cmd\git.exe` |
+| C++ 编译器 | MinGW-w64 g++ 13.2.0 | `E:\APP\MinGW\mingw64\bin\g++.exe` |
+
+> 注意：当前 PATH 中第一个 Python 属于 `github-insight` 的虚拟环境。后续应为 `cs-learning` 单独创建 `.venv`，避免项目依赖串用。
 
 ## 今日学习内容
 

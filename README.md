@@ -17,9 +17,10 @@ cs-learning/
 ## 环境
 
 - OS：Windows 11
+- 终端：Git Bash / PowerShell
 - Python：3.12.4
 - Git：2.55.0
-- C++ 编译器：（待填写）
+- C++ 编译器：MinGW-w64 g++ 13.2.0
 
 ## 运行
 
