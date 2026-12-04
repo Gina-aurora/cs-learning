@@ -44,3 +44,7 @@ g++ cpp/main.cpp -o cpp/main.exe
 - [x] Week 01：环境检查、终端基础、Git 入门（进行中）
 - [ ] Week 02：Git 工作流、分支、远程仓库、虚拟环境
 - [ ] 项目：基于 PyTorch 的图像分类
+
+## 项目
+
+- [宠物品种图像分类](project/image-classifier/README.md)：PyTorch 迁移学习，Oxford-IIIT Pet 37 类（骨架已完成）
