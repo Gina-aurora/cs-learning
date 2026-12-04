@@ -81,11 +81,16 @@ python -m src.train \
   --freeze-epochs 3 \
   --batch-size 32 \
   --lr 0.0003
+
+# 强增强 + Mixup
+python -m src.train --config configs/resnet18.yaml --strong-aug --mixup-alpha 0.2
 ```
 
 说明：
 
 - `freeze-epochs`：前 N 轮只训练分类头，之后解冻 backbone 全量微调。
+- `--strong-aug`：加入 RandAugment 和 RandomErasing。
+- `--mixup-alpha`：大于 0 时启用 Mixup（例如 0.2）。
 - CPU 上训练较慢，建议先用较小 `image-size` 或冻结训练；有 GPU 时再跑完整实验。
 - 输出：`outputs/<backbone>/best.pt`、`last.pt`、`history.csv`、`classes.json`，TensorBoard 日志在 `outputs/<backbone>/tb/`。
 

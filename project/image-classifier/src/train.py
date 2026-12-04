@@ -48,6 +48,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--label-smoothing", type=float, default=cfg.get("label_smoothing", 0.1)
     )
+    parser.add_argument(
+        "--strong-aug", action="store_true", default=cfg.get("strong_aug", False)
+    )
+    parser.add_argument(
+        "--mixup-alpha", type=float, default=cfg.get("mixup_alpha", 0.0)
+    )
     return parser.parse_args()
 
 
@@ -75,6 +81,7 @@ def run_epoch(
     optimizer: AdamW | None = None,
     scaler=None,
     frozen_backbone: bool = False,
+    mixup_alpha: float = 0.0,
 ) -> dict[str, float]:
     training = optimizer is not None
     model.train(training)
@@ -98,8 +105,17 @@ def run_epoch(
 
         with torch.set_grad_enabled(training):
             with torch.autocast(device_type=device.type, enabled=device.type == "cuda"):
-                logits = model(images)
-                loss = criterion(logits, targets)
+                if training and mixup_alpha > 0:
+                    lam = float(np.random.beta(mixup_alpha, mixup_alpha))
+                    perm = torch.randperm(images.size(0), device=device)
+                    mixed = lam * images + (1.0 - lam) * images[perm]
+                    logits = model(mixed)
+                    loss = lam * criterion(logits, targets) + (1.0 - lam) * criterion(
+                        logits, targets[perm]
+                    )
+                else:
+                    logits = model(images)
+                    loss = criterion(logits, targets)
 
             if training:
                 optimizer.zero_grad(set_to_none=True)
@@ -145,6 +161,7 @@ def main() -> None:
         num_workers=args.num_workers,
         seed=args.seed,
         pin_memory=device.type == "cuda",
+        strong_aug=args.strong_aug,
     )
     (output_dir / "classes.json").write_text(
         json.dumps(class_names, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -192,7 +209,14 @@ def main() -> None:
         set_backbone_trainable(model, not frozen)
 
         train_metrics = run_epoch(
-            model, train_loader, criterion, device, optimizer, scaler, frozen
+            model,
+            train_loader,
+            criterion,
+            device,
+            optimizer,
+            scaler,
+            frozen,
+            mixup_alpha=args.mixup_alpha,
         )
         val_metrics = run_epoch(model, val_loader, criterion, device)
         scheduler.step()

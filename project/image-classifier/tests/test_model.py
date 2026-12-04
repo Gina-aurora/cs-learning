@@ -20,6 +20,12 @@ def test_eval_transform_shape():
     assert output.shape == (3, 224, 224)
 
 
+def test_strong_transform_shape():
+    transform = build_transforms(224, train=True, strong=True)
+    output = transform(Image.new("RGB", (320, 240)))
+    assert output.shape == (3, 224, 224)
+
+
 def test_gradcam_shape():
     model = build_model("resnet18", num_classes=37, pretrained=False)
     model.eval()

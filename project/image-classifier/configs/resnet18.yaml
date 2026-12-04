@@ -11,3 +11,5 @@ seed: 42
 image_size: 224
 val_ratio: 0.15
 label_smoothing: 0.1
+strong_aug: false
+mixup_alpha: 0.0

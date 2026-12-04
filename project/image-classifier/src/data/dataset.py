@@ -17,17 +17,28 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
-def build_transforms(image_size: int = 224, train: bool = True) -> transforms.Compose:
+def build_transforms(
+    image_size: int = 224, train: bool = True, strong: bool = False
+) -> transforms.Compose:
     if train:
-        return transforms.Compose(
+        operations = [
+            transforms.RandomResizedCrop(image_size, scale=(0.65, 1.0)),
+            transforms.RandomHorizontalFlip(),
+        ]
+        if strong:
+            operations.append(transforms.RandAugment(num_ops=2, magnitude=9))
+        operations.append(
+            transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2)
+        )
+        operations.extend(
             [
-                transforms.RandomResizedCrop(image_size, scale=(0.65, 1.0)),
-                transforms.RandomHorizontalFlip(),
-                transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
                 transforms.ToTensor(),
                 transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
             ]
         )
+        if strong:
+            operations.append(transforms.RandomErasing(p=0.25))
+        return transforms.Compose(operations)
 
     resize_size = round(image_size * 256 / 224)
     return transforms.Compose(
@@ -75,6 +86,7 @@ def build_datasets(
     image_size: int = 224,
     val_ratio: float = 0.15,
     seed: int = 42,
+    strong_aug: bool = False,
 ):
     """Return (train, val, test, class_names).
 
@@ -101,7 +113,9 @@ def build_datasets(
 
     train_ds = Subset(
         _TransformDataset(
-            trainval, build_transforms(image_size, train=True), label_offset
+            trainval,
+            build_transforms(image_size, train=True, strong=strong_aug),
+            label_offset,
         ),
         train_idx,
     )
@@ -126,12 +140,14 @@ def build_loaders(
     num_workers: int = 0,
     seed: int = 42,
     pin_memory: bool = False,
+    strong_aug: bool = False,
 ):
     train_ds, val_ds, test_ds, class_names = build_datasets(
         data_dir=data_dir,
         image_size=image_size,
         val_ratio=val_ratio,
         seed=seed,
+        strong_aug=strong_aug,
     )
 
     common = {
