@@ -12,7 +12,21 @@
 - [x] FastAPI 推理接口
 - [x] Grad-CAM 可视化
 - [x] Docker 部署与 GitHub Actions CI
+- [x] 基线训练与测试集评估（2026-12-19）
 - [ ] 改进实验（RandAugment / Mixup）
+
+## 实验结果（2026-12-19，ResNet18，CPU）
+
+训练 9/15 轮（因内存压力提前终止，best.pt 按 val macro-F1 保存于第 9 轮）：
+
+| 评估 | Test Top-1 | Test Top-3 | Test macro-F1 |
+|---|---:|---:|---:|
+| 基线（best.pt） | 89.86% | 97.93% | 89.77% |
+| + TTA（hflip） | **90.00%** | **98.04%** | **89.91%** |
+
+验证集第 9 轮：Top-1 93.48%、macro-F1 93.51%。主要错误集中在斗牛犬类（Pit Bull ↔ Staffordshire ↔ Bulldog）和长毛猫类（Ragdoll/Birman/Maine Coon），详见 `reports/experiment-log.md` 与混淆矩阵。
+
+Grad-CAM 示例：`reports/gradcam_example1.png`（Abyssinian）、`reports/gradcam_example2.png`（American Bulldog），注意力集中在宠物本体，未明显依赖背景。
 
 ## 目录结构
 
