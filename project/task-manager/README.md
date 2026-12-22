@@ -22,14 +22,17 @@ make          # 生成 build/task_manager
 make test     # 编译并运行测试
 ```
 
-### CMake（需先安装 CMake）
+### CMake（已安装 CMake 4.5.2 并验证）
 
 ```bash
 cd project/task-manager
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake -S . -B build-cmake -G "MinGW Makefiles"
+cmake --build build-cmake
+ctest --test-dir build-cmake --output-on-failure
 ```
+
+> Windows 下使用 MinGW 工具链时需显式指定 `-G "MinGW Makefiles"`；
+> 安装 CMake 后新开终端或重新加载 PATH 才能直接使用 `cmake` 命令。
 
 ## 使用
 
