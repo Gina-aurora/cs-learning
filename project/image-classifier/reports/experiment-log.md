@@ -8,6 +8,66 @@
 |---|---|---|---|---|---|---|---|
 | 2026-12-19 | baseline | resnet18, freeze 3, 9/15 epochs | 0.9348 | 0.9351 | 0.8986 | 0.8977 | 可用基线；验证集与测试集相差约 3.6pp，存在一定过拟合 |
 | 2026-12-19 | + TTA | hflip 平均 | — | — | 0.9000 | 0.8991 | TTA 小幅提升（Top-1 +0.14pp，F1 +0.14pp），无训练成本 |
+| 2026-12-22 | + stronger aug | RandAugment + RandomErasing + Mixup 0.2, 9 epochs | 0.9223 | 0.9221 | 0.8899 | 0.8878 | 同轮数下未超过基线：强增强显著减慢收敛（train top1 42% vs 98%），需要更长训练 |
+| 2026-12-22 | + stronger aug + TTA | 同上 + hflip 平均 | — | — | 0.8945 | 0.8923 | TTA 带来 +0.56pp，但仍低于基线+TTA（0.90/0.8991） |
+| 2026-12-22 | backbone: resnet50 | 3/9 epochs（内存终止，best 在 epoch 2，仅冻结头） | 0.9312 | 0.9311 | 0.9052 | 0.9017 | 仅冻结阶段就超过 ResNet18 基线；完整微调预期更高 |
+| 2026-12-22 | resnet50 + TTA | hflip 平均 | — | — | 0.9087 | 0.9055 | TTA +0.35pp |
+| 2026-12-22 | backbone: efficientnet_b0 | 9 epochs，完整训练 | 0.9257 | 0.9265 | 0.9024 | 0.9004 | 同预算下略优于 ResNet18（+0.38pp Top-1）；训练指标更低说明正则更强 |
+| 2026-12-22 | efficientnet_b0 + TTA | hflip 平均 | — | — | 0.8997 | 0.8978 | TTA 在 EfficientNet 上反而略降 Top-1/F1（Top-3 略升），说明翻转敏感性不同于 ResNet |
+
+### EfficientNet-B0 backbone 对比（2026-12-22）
+
+- 日期：2026-12-22
+- 目的：用更轻量的 backbone 完成完整 9 轮对比
+- 改动：backbone 从 resnet18 换成 efficientnet_b0，其余配置相同
+- 结果：
+  - 训练完整 9 轮，best.pt 为 epoch 7（val macro-F1 0.9265）
+  - Val Top-1：0.9257
+  - Test Top-1：0.9024
+  - Test Top-3：0.9853
+  - Test macro-F1：0.9004
+  - +TTA：Test Top-1 0.8997（-0.27pp）/ macro-F1 0.8978（-0.26pp）/ Top-3 0.9866（+0.13pp）
+- 结论：EfficientNet-B0 在同等训练预算下优于 ResNet18；但 hflip TTA 对它略有负作用，TTA 不是无条件增益
+- 下一步：三个 backbone 汇总见下表
+
+### Backbone 汇总（同 9 轮预算，CPU）
+
+| backbone | 轮次 | Test Top-1 | Test macro-F1 | 备注 |
+|---|---|---|---|---|
+| resnet18 | 9 | 0.8986 | 0.8977 | 基线 |
+| resnet50 | 3（内存终止） | 0.9052 | 0.9017 | 仅冻结头阶段，仍有提升空间 |
+| efficientnet_b0 | 9（完整） | 0.9024 | 0.9004 | 完整训练下最稳的对比点 |
+
+### ResNet50 backbone 对比（2026-12-22，部分轮次）
+
+- 日期：2026-12-22
+- 目的：对比更强 backbone 在相同数据与预算下的表现
+- 改动：backbone 从 resnet18 换成 resnet50，其余配置相同（9 轮计划）
+- 结果：
+  - 训练到第 3 轮（冻结阶段结束）时被系统内存保护机制终止，best.pt 为 epoch 2（val macro-F1 0.9311）
+  - Val Top-1：0.9312
+  - Test Top-1：0.9052
+  - Test Top-3：0.9883
+  - Test macro-F1：0.9017
+  - +TTA：Test Top-1 0.9087 / macro-F1 0.9055
+- 结论：ResNet50 仅用 2 轮冻结训练就超过 ResNet18 训练 9 轮的结果（+0.66pp Top-1），backbone 容量是当前瓶颈之一；若完成全量微调预计还能提升
+- 下一步：释放内存后补跑完整 9 轮（或 6 轮）ResNet50；再决定是否用 EfficientNet-B0 补充对比
+
+### 强增强 + Mixup（2026-12-22）
+
+- 日期：2026-12-22
+- 目的：验证 RandAugment / RandomErasing / Mixup 对泛化的帮助
+- 改动：训练增强加入 RandAugment(num_ops=2, magnitude=9)、RandomErasing(p=0.25)、Mixup(alpha=0.2)
+- 配置：resnet18, freeze 3, epochs 9, batch 32, lr 3e-4, image 224（其余同基线）
+- 结果：
+  - Val Top-1：0.9221（best，epoch 8/9）
+  - Val macro-F1：0.9223
+  - Test Top-1：0.8899
+  - Test Top-3：0.9796
+  - Test macro-F1：0.8878
+  - +TTA：Test Top-1 0.8945 / macro-F1 0.8923
+- 结论：9 轮内强增强未收敛（train top1 仅 42%，Mixup 会压低训练指标），泛化收益被“训练不足”抵消；基线的轻增强在同等预算下更划算
+- 下一步：若保留强增强，需要 15–20 轮或只启用 RandAugment（去掉 Mixup）再对比
 
 ### 基线（2026-12-19）
 

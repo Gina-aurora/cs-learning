@@ -23,6 +23,14 @@
 |---|---:|---:|---:|
 | 基线（best.pt） | 89.86% | 97.93% | 89.77% |
 | + TTA（hflip） | **90.00%** | **98.04%** | **89.91%** |
+| 强增强 + Mixup | 88.99% | 97.96% | 88.78% |
+| 强增强 + Mixup + TTA | 89.45% | 97.96% | 89.23% |
+| ResNet50（3 轮，冻结头） | 90.52% | 98.83% | 90.17% |
+| ResNet50 + TTA | **90.87%** | **98.94%** | **90.55%** |
+| EfficientNet-B0（9 轮完整） | 90.24% | 98.53% | 90.04% |
+| EfficientNet-B0 + TTA | 89.97% | 98.66% | 89.78% |
+
+强增强在 9 轮内未收敛（train top1 42% vs 基线 98%），同预算下未超过基线；结论与后续方向见 `reports/experiment-log.md`。
 
 验证集第 9 轮：Top-1 93.48%、macro-F1 93.51%。主要错误集中在斗牛犬类（Pit Bull ↔ Staffordshire ↔ Bulldog）和长毛猫类（Ragdoll/Birman/Maine Coon），详见 `reports/experiment-log.md` 与混淆矩阵。
 
