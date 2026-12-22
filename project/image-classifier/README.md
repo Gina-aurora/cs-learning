@@ -162,6 +162,33 @@ curl -X POST http://127.0.0.1:8000/predict -F "file=@path/to/pet.jpg"
 
 返回 Top-3 类别与置信度。模型路径可用环境变量 `MODEL_PATH` 指定。
 
+## 演示步骤（验收）
+
+```bash
+# 1. 启动服务（默认 outputs/resnet18/best.pt，可换任一轮次）
+MODEL_PATH=outputs/efficientnet_b0/best.pt python -m uvicorn app.main:app
+
+# 2. 浏览器打开 http://127.0.0.1:8000/ 上传图片
+
+# 3. 或命令行调用
+curl -X POST http://127.0.0.1:8000/predict -F "file=@data/oxford-iiit-pet/images/Abyssinian_201.jpg"
+```
+
+已实测：`/health` 返回 `{"status":"ok","num_classes":37}`；`/predict` 返回 Top-3 类别与置信度。
+
+复现实验命令：
+
+```bash
+# 基线
+python -m src.train --config configs/resnet18.yaml
+# 强增强 + Mixup
+python -m src.train --config configs/resnet18.yaml --strong-aug --mixup-alpha 0.2
+# backbone 对比
+python -m src.train --config configs/resnet18.yaml --backbone efficientnet_b0 --output-dir outputs/efficientnet_b0
+# 评估（可加 --tta）
+python -m src.evaluate --checkpoint outputs/efficientnet_b0/best.pt --tta
+```
+
 ## Docker
 
 ```bash
