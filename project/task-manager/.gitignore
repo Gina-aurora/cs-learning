@@ -1,3 +1,6 @@
 build/
 build-cmake/
 tasks.tsv
+tasks.db
+tasks.db-wal
+tasks.db-shm
